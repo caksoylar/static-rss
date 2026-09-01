@@ -78,14 +78,15 @@ def main():
 
         feeds = []
         for feed_line in feed_urls:
-            parts = feed_line.split()
-            feed_url, favicon_url = parts[0], (None if len(parts) < 2 else parts[1])
+            parts = feed_line.split('\t')
+            feed_name, feed_url = parts[:2]
+            favicon_url = None if len(parts) < 3 else parts[2]
             d = feedparser.parse(feed_url)
             if d.bozo:
                 print(f"ERROR: bozo bit set for {feed_url}, malformed xml? Skipping.")
                 continue
-            print(f"{feed_url}: {len(d['entries'])}")
-            feeds.append((feed_url, favicon_url, d))
+            print(f"{feed_url} ({feed_name}): {len(d['entries'])}")
+            feeds.append((feed_name, feed_url, favicon_url, d))
     else:
         with open(args.import_feeds, "r", encoding="utf-8") as f:
             feeds = json.load(f)
@@ -96,8 +97,8 @@ def main():
 
     entries = []
     feed_list = []
-    for feed_url, favicon_url, feed in feeds:
-        title = feed["feed"]["title"]
+    for feed_name, feed_url, favicon_url, feed in feeds:
+        title = feed_name or feed["feed"]["title"]
         icon = get_feed_icon(feed, feed_url, favicon_url)
         feed_list.append((title, len(feed["entries"])))
         for entry in feed["entries"]:
