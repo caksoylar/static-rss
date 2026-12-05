@@ -260,6 +260,9 @@
         Array.from(document.querySelectorAll('#sourceCheckboxForm input[type="checkbox"]')).forEach(cb => {
           cb.addEventListener('change', filterArticlesByCheckbox);
         });
+
+        document.getElementById('filterAll').addEventListener('click', filterArticlesByCheckbox);
+        document.getElementById('filterNone').addEventListener('click', filterArticlesByCheckbox);
       });
     </script>
 </head>
@@ -304,6 +307,10 @@
             </label>
         % endfor
         </form>
+        <div style="display: grid; grid-template-columns: auto auto; gap: 10px">
+            <button id="filterAll" onclick="document.getElementById('sourceCheckboxForm').reset()">All</button>
+            <button id="filterNone" onclick="Array.from(document.getElementById('sourceCheckboxForm').elements).forEach(elt => { elt.checked = false; })">None</button>
+        </div>
     </div>
 </body>
 </html>
